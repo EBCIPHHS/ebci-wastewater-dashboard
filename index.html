@@ -251,8 +251,8 @@ body .shell{max-width:1856px;width:100%;display:grid;grid-template-columns:256px
 #more-data .update-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 #more-data .update-columns .resource-grid{grid-template-columns:1fr}
 #more-data h3{color:#39594f;font-size:1.05rem;margin:8px 0 12px}
-#more-data summary{cursor:pointer;color:#34554b;font-weight:650;padding:14px 0}
-#more-data details{margin-top:16px;border-top:1px solid #cbd6c3}
+
+
 #more-data a strong{text-decoration:underline;text-underline-offset:3px}
 #more-data a:focus-visible{outline:3px solid #34554b}
 @media(max-width:760px){#more-data .update-columns,#more-data .resource-grid{grid-template-columns:1fr}}
@@ -585,13 +585,14 @@ function renderUpdates(t){
  [11,'RSV-NET hospitalizations','Compare RSV hospital stays by age and season in participating areas.'],
  [13,'RSV laboratory trends','Choose RSV to see what share of tests came back positive.']
  ];
- const more=measles?[[18,'NC guidance after exposure','What to do if you may have been exposed to measles.'],[19,'About measles','CDC information about symptoms and how measles spreads.']]:[
+ if(measles) nc.push([18,'NC guidance after exposure','What to do if you may have been exposed to measles.']);
+ national.push(...(measles?[[19,'About measles','CDC information about symptoms and how measles spreads.']]:[
  ...b?[]:[[1,'Wastewater by state','Select '+virus+' and a state to see statewide trends.'],[16,'U.S. wastewater trends','Follow '+virus+' levels across the United States.']],
  ...flu?[[20,'Flu hospitalizations','Choose influenza to compare hospital stays across seasons in participating areas.']]:covid?[[3,'COVID-19 illness over time','Explore positive tests and emergency visits.']]:[[17,'How CDC tracks RSV','Learn about RSV seasons and the systems behind the numbers.']]
- ];
+ ]));
  const links=rows=>rows.map(([i,title,description])=>'<a target="_blank" rel="noopener noreferrer" href="'+updateSources[i]+'"><strong>'+esc(title)+' <small aria-hidden="true">↗</small></strong><span>'+esc(description)+'</span></a>').join('');
  const note=b?'For Flu B specifically, use the laboratory results in FluView. The NC and CDC respiratory wastewater dashboards report Flu A, but do not show Flu B.':measles?'A wastewater detection alone cannot confirm a measles case or identify an exposure location.':'State and national reports cover different communities and dates. Check whether each chart shows wastewater, tests or hospital visits.';
- $('more-data').innerHTML='<h2>'+esc(name)+' · State and national updates</h2><p>'+note+'</p><div class="update-columns"><div><h3>North Carolina · NC DHHS</h3><div class="resource-grid">'+links(nc)+'</div></div><div><h3>United States · CDC</h3><div class="resource-grid">'+links(national)+'</div></div></div><details><summary>'+esc(measles?'Exposure guidance and symptoms':b?'More CDC flu data':'More CDC data for '+virus)+'</summary><div class="resource-grid">'+links(more)+'</div></details>';
+ $('more-data').innerHTML='<h2>'+esc(name)+' · State and national updates</h2><p>'+note+'</p><div class="update-columns"><div><h3>North Carolina · NC DHHS</h3><div class="resource-grid">'+links(nc)+'</div></div><div><h3>United States · CDC</h3><div class="resource-grid">'+links(national)+'</div></div></div>';
 }
 function render(){const t=target(),r=last(t),u=eligible(t),shown=localRows(t),metric='effective',change=t.recentChange,h=highInfo(t);
   renderTimeline();renderCards();renderUpdates(t);
